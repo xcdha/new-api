@@ -410,17 +410,17 @@ function RouteBlueprintEditor() {
   }, [config, selectedNode])
 
   return (
-    <div className='flex flex-col gap-4 p-4'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div>
+    <div className='flex w-full min-w-0 flex-col gap-4 p-2 sm:p-4'>
+      <div className='flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+        <div className='min-w-0'>
           <h1 className='text-xl font-semibold'>路由蓝图</h1>
           <p className='text-muted-foreground text-xs'>
             按分组编排文本生成请求的渠道路由；每个成功渠道步骤按该步计费倍率计费。
           </p>
         </div>
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:w-auto'>
           <select
-            className={inputCls + ' w-48'}
+            className={inputCls + ' col-span-2 w-full sm:w-48'}
             value={selectedGroup}
             onChange={(e) => {
               const group = e.target.value
@@ -430,16 +430,16 @@ function RouteBlueprintEditor() {
           >
             {groups.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
-          <button className={btnCls} onClick={saveBlueprint} disabled={loading || !config}>保存蓝图</button>
-          <button className={btnCls} onClick={validateBlueprint} disabled={!config}>校验蓝图</button>
-          <button className={btnCls} onClick={toggleBlueprint} disabled={!hasBlueprint}>{enabled ? '切回旧路由' : '启用蓝图'}</button>
-          <button className={btnCls} onClick={copyJson} disabled={!config}>复制 JSON</button>
-          <button className={btnCls} onClick={() => setShowImport((v) => !v)}>导入 JSON</button>
-          <button className={btnCls} onClick={deleteBlueprint} disabled={!hasBlueprint}>删除蓝图</button>
+          <button className={btnCls + ' w-full sm:w-auto'} onClick={saveBlueprint} disabled={loading || !config}>保存蓝图</button>
+          <button className={btnCls + ' w-full sm:w-auto'} onClick={validateBlueprint} disabled={!config}>校验蓝图</button>
+          <button className={btnCls + ' w-full sm:w-auto'} onClick={toggleBlueprint} disabled={!hasBlueprint}>{enabled ? '切回旧路由' : '启用蓝图'}</button>
+          <button className={btnCls + ' w-full sm:w-auto'} onClick={copyJson} disabled={!config}>复制 JSON</button>
+          <button className={btnCls + ' w-full sm:w-auto'} onClick={() => setShowImport((v) => !v)}>导入 JSON</button>
+          <button className={btnCls + ' w-full sm:w-auto'} onClick={deleteBlueprint} disabled={!hasBlueprint}>删除蓝图</button>
         </div>
       </div>
 
-      <div className='flex flex-wrap items-center gap-3 text-xs'>
+      <div className='flex flex-wrap items-center gap-2 text-xs sm:gap-3'>
         <span className={'rounded-full px-2 py-1 ' + (enabled ? 'bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-muted text-muted-foreground')}>
           {enabled ? '蓝图启用中' : '旧路由'}
         </span>
@@ -457,9 +457,9 @@ function RouteBlueprintEditor() {
             onChange={(e) => setImportText(e.target.value)}
             placeholder='{"version":1,"nodes":[],"edges":[]}'
           />
-          <div className='mt-2 flex gap-2'>
-            <button className={btnCls} onClick={importJson}>导入</button>
-            <button className={btnCls} onClick={() => setShowImport(false)}>取消</button>
+          <div className='mt-2 grid grid-cols-2 gap-2 sm:flex'>
+            <button className={btnCls + ' w-full sm:w-auto'} onClick={importJson}>导入</button>
+            <button className={btnCls + ' w-full sm:w-auto'} onClick={() => setShowImport(false)}>取消</button>
           </div>
         </div>
       )}
@@ -473,18 +473,20 @@ function RouteBlueprintEditor() {
         </div>
       )}
 
-      <div className='flex items-start gap-2'>
-        <div className='w-36 shrink-0 space-y-1 rounded-lg border p-2'>
+      <div className='flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-start'>
+        <div className='w-full min-w-0 rounded-lg border p-2 lg:w-36 lg:shrink-0'>
           <div className='mb-2 text-xs font-semibold'>添加节点</div>
+          <div className='grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-1'>
           {NODE_OPTIONS.map((type) => (
-            <button key={type} className={btnCls + ' w-full justify-start'} onClick={() => addNode(type)} disabled={!config}>
+            <button key={type} className={btnCls + ' w-full justify-center px-2 lg:justify-start'} onClick={() => addNode(type)} disabled={!config}>
               {NODE_LABELS[type]}
             </button>
           ))}
+          </div>
         </div>
 
-        <div className='min-w-0 flex-1 overflow-auto rounded-lg border bg-muted/20'>
-          <div ref={canvasRef} className='relative' style={{ width: canvasWidth, height: canvasHeight }} onContextMenu={(e) => e.preventDefault()}>
+        <div className='max-h-[60vh] w-full min-w-0 overflow-auto rounded-lg border bg-muted/20 lg:max-h-none lg:flex-1'>
+          <div ref={canvasRef} className='relative' style={{ width: canvasWidth, height: canvasHeight, touchAction: 'pan-x pan-y' }} onContextMenu={(e) => e.preventDefault()}>
             <svg className='pointer-events-none absolute inset-0 h-full w-full'>
               {config?.edges.map((edge, idx) => {
                 const from = nodeById.get(edge.from)
@@ -510,7 +512,7 @@ function RouteBlueprintEditor() {
                 <div
                   key={node.id}
                   className={'absolute w-[200px] cursor-move rounded-lg border bg-background p-2 shadow-sm select-none ' + (node.id === selectedNodeId ? 'border-blue-500 ring-2 ring-blue-500/20' : '')}
-                  style={{ left: pos.x, top: pos.y }}
+                  style={{ left: pos.x, top: pos.y, touchAction: 'none' }}
                   onPointerDown={(e) => {
                     if ((e.target as HTMLElement).tagName === 'BUTTON') return
                     setSelectedNodeId(node.id)
@@ -538,13 +540,13 @@ function RouteBlueprintEditor() {
           </div>
         </div>
 
-        <div className='w-80 shrink-0 space-y-3 rounded-lg border p-3'>
+        <div className='w-full min-w-0 space-y-3 rounded-lg border p-3 lg:w-80 lg:shrink-0'>
           {!selectedNode && <div className='text-muted-foreground text-xs'>选择画布中的节点可编辑节点设置、分支和连线。</div>}
           {selectedNode && config && (
             <>
-              <div className='flex items-center justify-between gap-2'>
+              <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div className='text-sm font-semibold'>节点设置</div>
-                <div className='flex gap-1'>
+                <div className='flex shrink-0 gap-1'>
                   <button className={btnCls + ' h-7 px-2'} onClick={() => duplicateNode(selectedNode)}>复制</button>
                   <button className={btnCls + ' h-7 px-2'} onClick={() => deleteNode(selectedNode.id)}>删除</button>
                 </div>
@@ -621,7 +623,7 @@ function RouteBlueprintEditor() {
                   {(selectedNode.branches || []).map((branch, index) => (
                     <div key={branch.handle || index} className='space-y-1 rounded border p-2'>
                       <div className='flex items-center justify-between gap-2'>
-                        <input className={inputCls + ' h-7'} value={branch.handle || `branch_${index}`} onChange={(e) => updateBranch(index, { handle: e.target.value })} />
+                        <input className={inputCls + ' h-7 min-w-0 flex-1'} value={branch.handle || `branch_${index}`} onChange={(e) => updateBranch(index, { handle: e.target.value })} />
                         <button className={btnCls + ' h-7 px-2'} onClick={() => removeBranch(index)}>移除</button>
                       </div>
                       <input className={inputCls + ' h-7'} value={branch.field || ''} placeholder='字段，例如 model' onChange={(e) => updateBranch(index, { field: e.target.value })} />
@@ -671,46 +673,46 @@ function RouteBlueprintEditor() {
       </div>
 
       <div className='rounded-lg border p-3'>
-        <div className='mb-2 flex items-center justify-between gap-3'>
-          <div>
+        <div className='mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='min-w-0'>
             <div className='text-sm font-semibold'>渠道计费倍率与规则倍率</div>
             <div className='text-muted-foreground text-xs'>第一条命中的规则设置该步骤倍率；未命中使用渠道倍率；未设置则继承分组倍率。</div>
           </div>
-          <select className={inputCls + ' w-64'} value={channelBillingId} onChange={(e) => selectChannelBilling(Number(e.target.value))}>
+          <select className={inputCls + ' w-full sm:w-64'} value={channelBillingId} onChange={(e) => selectChannelBilling(Number(e.target.value))}>
             {channels.map((ch) => <option key={ch.channel_id} value={ch.channel_id}>#{ch.channel_id} {ch.channel_name}</option>)}
           </select>
         </div>
         {selectedBilling && (
           <div className='space-y-3'>
-            <div className='flex flex-wrap items-end gap-3'>
-              <label className='block text-xs'>
+            <div className='grid grid-cols-1 items-end gap-2 sm:flex sm:flex-wrap sm:items-end sm:gap-3'>
+              <label className='block min-w-0 text-xs'>
                 <span className='text-muted-foreground'>渠道计费倍率（留空继承分组倍率）</span>
-                <input type='number' step='0.001' min={0} className={inputCls + ' mt-1 w-48'} value={channelMultiplier} onChange={(e) => setChannelMultiplier(e.target.value)} placeholder='继承分组倍率' />
+                <input type='number' step='0.001' min={0} className={inputCls + ' mt-1 w-full sm:w-48'} value={channelMultiplier} onChange={(e) => setChannelMultiplier(e.target.value)} placeholder='继承分组倍率' />
               </label>
-              <button className={btnCls} onClick={() => setChannelRules((prev) => [...prev, { field: 'model', operator: 'eq', value: '', multiplier: 1 }])}>添加规则</button>
-              <button className={btnCls} onClick={saveChannelBilling}>保存渠道计费设置</button>
+              <button className={btnCls + ' w-full sm:w-auto'} onClick={() => setChannelRules((prev) => [...prev, { field: 'model', operator: 'eq', value: '', multiplier: 1 }])}>添加规则</button>
+              <button className={btnCls + ' w-full sm:w-auto'} onClick={saveChannelBilling}>保存渠道计费设置</button>
             </div>
             {channelRules.map((rule, index) => (
-              <div key={index} className='flex flex-wrap items-end gap-2 rounded border p-2'>
-                <label className='text-xs'>
+              <div key={index} className='grid grid-cols-1 items-end gap-2 rounded border p-2 sm:flex sm:flex-wrap sm:items-end'>
+                <label className='min-w-0 text-xs'>
                   <span className='text-muted-foreground'>字段</span>
-                  <input className={inputCls + ' mt-1 w-44'} value={rule.field} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, field: e.target.value } : r))} placeholder='model / stream / body.xxx' />
+                  <input className={inputCls + ' mt-1 w-full sm:w-44'} value={rule.field} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, field: e.target.value } : r))} placeholder='model / stream / body.xxx' />
                 </label>
-                <label className='text-xs'>
+                <label className='min-w-0 text-xs'>
                   <span className='text-muted-foreground'>比较符</span>
-                  <select className={inputCls + ' mt-1 w-32'} value={rule.operator} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, operator: e.target.value } : r))}>
+                  <select className={inputCls + ' mt-1 w-full sm:w-32'} value={rule.operator} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, operator: e.target.value } : r))}>
                     {OPERATOR_OPTIONS.map(([op, label]) => <option key={op} value={op}>{label}</option>)}
                   </select>
                 </label>
-                <label className='text-xs'>
+                <label className='min-w-0 text-xs'>
                   <span className='text-muted-foreground'>比较值</span>
-                  <input className={inputCls + ' mt-1 w-44'} value={rule.value} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, value: e.target.value } : r))} />
+                  <input className={inputCls + ' mt-1 w-full sm:w-44'} value={rule.value} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, value: e.target.value } : r))} />
                 </label>
-                <label className='text-xs'>
+                <label className='min-w-0 text-xs'>
                   <span className='text-muted-foreground'>倍率</span>
-                  <input type='number' step='0.001' min={0} className={inputCls + ' mt-1 w-28'} value={rule.multiplier} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, multiplier: Number(e.target.value) } : r))} />
+                  <input type='number' step='0.001' min={0} className={inputCls + ' mt-1 w-full sm:w-28'} value={rule.multiplier} onChange={(e) => setChannelRules((prev) => prev.map((r, i) => i === index ? { ...r, multiplier: Number(e.target.value) } : r))} />
                 </label>
-                <button className={btnCls} onClick={() => setChannelRules((prev) => prev.filter((_, i) => i !== index))}>删除</button>
+                <button className={btnCls + ' w-full sm:w-auto'} onClick={() => setChannelRules((prev) => prev.filter((_, i) => i !== index))}>删除</button>
               </div>
             ))}
           </div>
