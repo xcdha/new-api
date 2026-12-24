@@ -183,6 +183,12 @@ type RelayInfo struct {
 	requestPluginIngressRecord int
 
 	PriceData hosttypes.PriceData
+	// GroupBaseRatio is the configured group ratio before any route-blueprint
+	// channel multiplier override. WorkflowRatio is the effective multiplier
+	// applied to the successful workflow stage (or equals GroupBaseRatio for
+	// legacy routing).
+	GroupBaseRatio *float64
+	WorkflowRatio  *float64
 
 	// QuotaClamp is set (non-nil) when a quota conversion saturated at the
 	// supported single-request bound (or NaN fallback) while computing this request's charge.

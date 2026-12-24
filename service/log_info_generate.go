@@ -104,8 +104,19 @@ func GenerateTextOtherInfo(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, m
 	cacheTokens int, cacheRatio float64, modelPrice float64, userGroupRatio float64) *model.LogOther {
 	MarkRequestPolicySuccess(ctx, relayInfo.StreamStatus)
 	other := model.NewLogOther()
+	baseGroupRatio := groupRatio
+	workflowRatio := groupRatio
+	if relayInfo != nil {
+		if relayInfo.GroupBaseRatio != nil {
+			baseGroupRatio = *relayInfo.GroupBaseRatio
+		}
+		if relayInfo.WorkflowRatio != nil {
+			workflowRatio = *relayInfo.WorkflowRatio
+		}
+	}
 	other.SetPublic("model_ratio", modelRatio)
-	other.SetPublic("group_ratio", groupRatio)
+	other.SetPublic("group_ratio", baseGroupRatio)
+	other.SetPublic("workflow_ratio", workflowRatio)
 	other.SetPublic("completion_ratio", completionRatio)
 	other.SetPublic("cache_tokens", cacheTokens)
 	other.SetPublic("cache_ratio", cacheRatio)

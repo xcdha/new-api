@@ -376,6 +376,16 @@ func SetApiRouter(router *gin.Engine) {
 			groupRoute.GET("/", controller.GetGroups)
 		}
 
+		routeBlueprintRoute := apiRouter.Group("/route_blueprint")
+		routeBlueprintRoute.Use(middleware.AdminAuth())
+		{
+			routeBlueprintRoute.GET("", controller.GetRouteBlueprints)
+			routeBlueprintRoute.POST("", controller.SaveRouteBlueprint)
+			routeBlueprintRoute.POST("/validate", controller.ValidateRouteBlueprint)
+			routeBlueprintRoute.POST("/toggle", controller.ToggleRouteBlueprint)
+			routeBlueprintRoute.DELETE("", controller.DeleteRouteBlueprint)
+		}
+
 		prefillGroupRoute := apiRouter.Group("/prefill_group")
 		prefillGroupRoute.Use(middleware.AdminAuth())
 		{

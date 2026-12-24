@@ -53,7 +53,8 @@ type Pricing struct {
 	// OrdinaryPricing reports that requests outside the plugin variants still
 	// pay the model-level price: chat requests to a plugin relaying the model,
 	// or requests to ordinary channels.
-	OrdinaryPricing bool `json:"ordinary_pricing,omitempty"`
+	OrdinaryPricing     bool                  `json:"ordinary_pricing,omitempty"`
+	WorkflowRatioRanges map[string][2]float64 `json:"workflow_ratio_ranges,omitempty"`
 }
 
 type PricingVendor struct {
@@ -477,6 +478,8 @@ func updatePricing() {
 		}
 		pricingMap = append(pricingMap, pricing)
 	}
+
+	applyWorkflowRatioRanges(pricingMap)
 
 	// 防止大更新后数据不通用
 	if len(pricingMap) > 0 {

@@ -154,6 +154,20 @@ type ChannelOtherSettings struct {
 	// off, keyed by route (see pluginkit.RelayRouteKey). Only entries that
 	// differ from the route's default are kept.
 	PluginRoutes map[string]bool `json:"plugin_routes,omitempty"`
+	// BillingMultiplier overrides the group multiplier for a channel step in a
+	// route blueprint. Nil inherits the group multiplier.
+	BillingMultiplier *float64 `json:"billing_multiplier,omitempty"`
+	// BillingMultiplierRules applies the first matching rule's multiplier for a
+	// route blueprint channel step; when none match, BillingMultiplier or the
+	// group multiplier is used.
+	BillingMultiplierRules []ChannelBillingRule `json:"billing_multiplier_rules,omitempty"`
+}
+
+type ChannelBillingRule struct {
+	Field      string  `json:"field"`
+	Operator   string  `json:"operator"`
+	Value      string  `json:"value"`
+	Multiplier float64 `json:"multiplier"`
 }
 
 func (s *ChannelOtherSettings) IsOpenRouterEnterprise() bool {

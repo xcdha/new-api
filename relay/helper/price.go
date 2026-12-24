@@ -59,6 +59,12 @@ func HandleGroupRatio(ctx *gin.Context, relayInfo *relaycommon.RelayInfo) hostty
 		groupRatioInfo.GroupRatio = ratio_setting.GetGroupRatio(relayInfo.UsingGroup)
 	}
 
+	if relayInfo != nil {
+		base := groupRatioInfo.GroupRatio
+		workflow := groupRatioInfo.GroupRatio
+		relayInfo.GroupBaseRatio = &base
+		relayInfo.WorkflowRatio = &workflow
+	}
 	return groupRatioInfo
 }
 

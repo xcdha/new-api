@@ -199,6 +199,11 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 	relayInfo.RetryIndex = 0
 	relayInfo.LastError = nil
 
+	if handled, blueprintErr := tryExecuteRouteBlueprint(c, relayInfo, relayFormat); handled {
+		newAPIError = blueprintErr
+		return
+	}
+
 	for ; retryParam.GetRetry() <= common.RetryTimes; retryParam.IncreaseRetry() {
 		relayInfo.StreamStatus = nil
 		relayInfo.PerformanceBusinessRejection = false
