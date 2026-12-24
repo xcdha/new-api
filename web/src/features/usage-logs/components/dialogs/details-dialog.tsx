@@ -197,8 +197,13 @@ function BillingBreakdown(props: {
   const isUserGR =
     userGR != null && Number.isFinite(userGR) && userGR !== -1
   const effectiveGR = isUserGR ? userGR : other.group_ratio
+  const workflowGR = other.workflow_ratio
   const displayGroupRatio =
-    effectiveGR != null && Number.isFinite(effectiveGR) ? effectiveGR : 1
+    workflowGR != null && Number.isFinite(workflowGR)
+      ? workflowGR
+      : effectiveGR != null && Number.isFinite(effectiveGR)
+        ? effectiveGR
+        : 1
   const effectiveBaseInputUSD = baseInputUSD * displayGroupRatio
 
   if (isTieredExpr) {

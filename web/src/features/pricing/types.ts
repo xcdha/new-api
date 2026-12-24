@@ -82,6 +82,8 @@ export type PricingModel = {
   supported_endpoint_types?: string[]
   key?: string
   group_ratio?: Record<string, number>
+  /** Per-group effective workflow ratio ranges: [min, max]. */
+  workflow_ratio_ranges?: Record<string, [number, number]>
   /** Billing mode (e.g. "tiered_expr") used to flag dynamic pricing */
   billing_mode?: string
   /** Raw expression describing dynamic / tiered billing */

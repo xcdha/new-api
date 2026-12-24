@@ -79,7 +79,12 @@ import {
   type DynamicPriceEntry,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
-import { getAvailableGroups, isTokenBasedModel } from '../lib/model-helpers'
+import {
+  formatWorkflowRatioRange,
+  getAvailableGroups,
+  getDisplayGroupRatioRange,
+  isTokenBasedModel,
+} from '../lib/model-helpers'
 import {
   withBasePricing,
   withOrdinaryPricing,
@@ -642,6 +647,19 @@ function ModelHeader(props: { model: PricingModel }) {
 // Base price card (used in the Overview tab)
 // ----------------------------------------------------------------------------
 
+function WorkflowRatioLine(props: { model: PricingModel }) {
+  const { t } = useTranslation()
+  const range = getDisplayGroupRatioRange(props.model)
+  return (
+    <div className='mb-3 flex items-center justify-between gap-3 text-sm'>
+      <span className='text-muted-foreground'>{t('Workflow ratio')}</span>
+      <span className='font-mono text-xs tabular-nums'>
+        {formatWorkflowRatioRange(range)}
+      </span>
+    </div>
+  )
+}
+
 function PriceSection(props: {
   model: PricingModel
   priceRate: number
@@ -722,6 +740,7 @@ function PriceSection(props: {
       return (
         <section>
           <SectionTitle>{t('Base Price')}</SectionTitle>
+        <WorkflowRatioLine model={props.model} />
           <div className='rounded-lg border border-amber-200/70 bg-amber-50/70 p-3 dark:border-amber-500/20 dark:bg-amber-500/10'>
             <div className='text-sm font-medium text-amber-800 dark:text-amber-200'>
               {t('Special billing expression')}
@@ -750,6 +769,7 @@ function PriceSection(props: {
     return (
       <section>
         <SectionTitle>{t('Base Price')}</SectionTitle>
+        <WorkflowRatioLine model={props.model} />
         {dynamicSummary.providerCount && (
           <p className='text-muted-foreground mb-2 text-xs'>
             {t('{{count}} providers', { count: dynamicSummary.providerCount })}
@@ -839,6 +859,7 @@ function PriceSection(props: {
     return (
       <section>
         <SectionTitle>{t('Base Price')}</SectionTitle>
+        <WorkflowRatioLine model={props.model} />
         <UnconfiguredTaskPricingNotice model={props.model} />
       </section>
     )
@@ -848,6 +869,7 @@ function PriceSection(props: {
     return (
       <section>
         <SectionTitle>{t('Base Price')}</SectionTitle>
+        <WorkflowRatioLine model={props.model} />
         <div className='flex items-baseline justify-between'>
           <span className='text-muted-foreground text-sm'>
             {t('Per request')}
@@ -889,6 +911,7 @@ function PriceSection(props: {
   return (
     <section>
       <SectionTitle>{t('Base Price')}</SectionTitle>
+        <WorkflowRatioLine model={props.model} />
       <div className='grid grid-cols-2 gap-2'>
         {primaryPriceTypes.map((item) => (
           <div key={item.type} className='bg-muted/20 rounded-lg border p-3'>
@@ -989,7 +1012,7 @@ function getDynamicFormattedPricesByTier(
       new Map(
         getDynamicPriceEntries(tier, options).map((entry) => [
           entry.field,
-          entry.formatted,
+          entry.formattedRange ?? entry.formatted,
         ])
       ),
     ])
@@ -1203,7 +1226,7 @@ function ProviderGroupPricingSection(
     })
     const formattedPricesByGroup = new Map(
       availableGroups.map((group) => {
-        const ratio = props.groupRatio[group] || 1
+        const range = getDisplayGroupRatioRange(props.model, group)
         return [
           group,
           getDynamicFormattedPricesByTier(dynamicTiers, {
@@ -1212,7 +1235,8 @@ function ProviderGroupPricingSection(
             showRechargePrice,
             priceRate: props.priceRate,
             usdExchangeRate: props.usdExchangeRate,
-            groupRatioMultiplier: ratio,
+            groupRatioMultiplier: range[0],
+            groupRatioRange: range,
             usageSchema: props.model.billing_usage_schema,
           }),
         ] as const
@@ -1227,7 +1251,10 @@ function ProviderGroupPricingSection(
         <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
         <div className='space-y-3'>
           {availableGroups.map((group) => {
-            const ratio = props.groupRatio[group] || 1
+            const ratio = getDisplayGroupRatioRange(props.model, group)[0]
+            const ratioLabel = formatWorkflowRatioRange(
+              getDisplayGroupRatioRange(props.model, group)
+            )
             const formattedPricesByTier =
               formattedPricesByGroup.get(group) ??
               new Map<DynamicPricingTier, Map<string, string>>()
@@ -1237,7 +1264,7 @@ function ProviderGroupPricingSection(
                 <div className='bg-muted/20 flex items-center justify-between gap-3 border-b px-3 py-2'>
                   <GroupBadge group={group} size='sm' />
                   <span className='text-muted-foreground font-mono text-xs'>
-                    {ratio}x
+                    {t('Workflow ratio')} {ratioLabel}
                   </span>
                 </div>
                 <StaticDataTable
@@ -1433,7 +1460,10 @@ function ProviderGroupPricingSection(
             header: t('Ratio'),
             className: thClass,
             cellClassName: 'text-muted-foreground py-2.5 font-mono',
-            cell: (group) => `${props.groupRatio[group] || 1}x`,
+            cell: (group) =>
+              formatWorkflowRatioRange(
+                getDisplayGroupRatioRange(props.model, group)
+              ),
           },
           ...(isTokenBased
             ? [

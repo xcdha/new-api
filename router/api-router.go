@@ -384,6 +384,8 @@ func SetApiRouter(router *gin.Engine) {
 			routeBlueprintRoute.POST("/validate", controller.ValidateRouteBlueprint)
 			routeBlueprintRoute.POST("/toggle", controller.ToggleRouteBlueprint)
 			routeBlueprintRoute.DELETE("", controller.DeleteRouteBlueprint)
+			routeBlueprintRoute.GET("/channel_billing", controller.GetRouteChannelBillings)
+			routeBlueprintRoute.POST("/channel_billing", controller.SaveRouteChannelBilling)
 		}
 
 		prefillGroupRoute := apiRouter.Group("/prefill_group")

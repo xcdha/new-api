@@ -112,6 +112,10 @@ function getGroupRatio(other: LogOtherData | null): number | null {
 }
 
 function getEffectiveGroupRatio(other: LogOtherData | null): number {
+  const workflowRatio = other?.workflow_ratio
+  if (workflowRatio != null && Number.isFinite(workflowRatio)) {
+    return workflowRatio
+  }
   const userGroupRatio = other?.user_group_ratio
   if (
     userGroupRatio != null &&

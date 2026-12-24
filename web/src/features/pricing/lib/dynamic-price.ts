@@ -41,7 +41,7 @@ import {
   getTierCachePricingMode,
   type CachePricingMode,
 } from './cache-pricing'
-import { getDisplayGroupRatio } from './model-helpers'
+import { getDisplayGroupRatioRange } from './model-helpers'
 import { withPluginPricing } from './plugin-pricing'
 import {
   evaluateTaskVisualConfig,
@@ -59,6 +59,7 @@ export type DynamicPriceOptions = {
   priceRate?: number
   usdExchangeRate?: number
   groupRatioMultiplier?: number
+  groupRatioRange?: [number, number]
   usageSchema?: BillingUsageSchema
   now?: Date
 }
@@ -188,11 +189,46 @@ export function getTaskPricingUnit(
   return primaryField?.[1].unit ?? null
 }
 
+export function getDynamicDisplayGroupRatioRange(
+  model: PricingModel,
+  selectedGroup?: string
+): [number, number] {
+  return getDisplayGroupRatioRange(model, selectedGroup)
+}
+
 export function getDynamicDisplayGroupRatio(
   model: PricingModel,
   selectedGroup?: string
 ): number {
-  return getDisplayGroupRatio(model, selectedGroup)
+  return getDisplayGroupRatioRange(model, selectedGroup)[0]
+}
+
+function attachPriceRange(
+  entry: DynamicPriceEntry,
+  value: number,
+  options: DynamicPriceOptions,
+  kind: 'token' | 'task'
+): DynamicPriceEntry {
+  const range = options.groupRatioRange
+  if (!range || !Number.isFinite(range[0]) || !Number.isFinite(range[1])) {
+    return entry
+  }
+  if (range[1] <= range[0]) return entry
+  const maxFormatted =
+    kind === 'token'
+      ? formatDynamicUnitPrice(value, {
+          ...options,
+          groupRatioMultiplier: range[1],
+        })
+      : formatTaskUsageUnitPrice(value, {
+          ...options,
+          groupRatioMultiplier: range[1],
+        })
+  if (maxFormatted === entry.formatted) return entry
+  return {
+    ...entry,
+    formattedRange: `${entry.formatted} – ${maxFormatted}`,
+  }
 }
 
 function applyRechargeRate(
@@ -296,18 +332,17 @@ export function getDynamicPriceEntries(
     tier.billingUnit === 'request' &&
     typeof tier.fixedPrice === 'number'
   ) {
-    return [
-      {
-        key: 'fixed',
-        field: 'fixedPrice',
-        label: tier.imageCount ? 'Price per image' : 'Price per request',
-        shortLabel: tier.imageCount ? 'Per image' : 'Per-call',
-        labelKind: 'i18n',
-        value: tier.fixedPrice,
-        formatted: formatTaskUsageUnitPrice(tier.fixedPrice, options),
-        unit: tier.imageCount ? 'image' : 'request',
-      },
-    ]
+    const fixedEntry: DynamicPriceEntry = {
+      key: 'fixed',
+      field: 'fixedPrice',
+      label: tier.imageCount ? 'Price per image' : 'Price per request',
+      shortLabel: tier.imageCount ? 'Per image' : 'Per-call',
+      labelKind: 'i18n',
+      value: tier.fixedPrice,
+      formatted: formatTaskUsageUnitPrice(tier.fixedPrice, options),
+      unit: tier.imageCount ? 'image' : 'request',
+    }
+    return [attachPriceRange(fixedEntry, tier.fixedPrice, options, 'task')]
   }
 
   if (isTaskPricingTier(tier) && options.usageSchema) {
@@ -316,23 +351,22 @@ export function getDynamicPriceEntries(
     ).flatMap(([field, definition]) => {
       const value = Number(tier.unitPrices[field])
       if (!Number.isFinite(value) || value < 0 || !definition.unit) return []
-      return [
-        {
-          key: field,
-          field,
-          label: field,
-          shortLabel: field,
-          labelKind: 'schema',
-          value,
-          formatted: formatTaskUsageUnitPrice(value, options),
-          unit: definition.unit,
-          unitLabel: definition.unitLabel,
-          description: definition.description,
-        } satisfies DynamicPriceEntry,
-      ]
+      const taskEntry: DynamicPriceEntry = {
+        key: field,
+        field,
+        label: field,
+        shortLabel: field,
+        labelKind: 'schema',
+        value,
+        formatted: formatTaskUsageUnitPrice(value, options),
+        unit: definition.unit,
+        unitLabel: definition.unitLabel,
+        description: definition.description,
+      }
+      return [attachPriceRange(taskEntry, value, options, 'task')]
     })
     if (tier.constant > 0) {
-      usageEntries.push({
+      const constantEntry: DynamicPriceEntry = {
         key: 'constant',
         field: 'constant',
         label: 'Additional charge',
@@ -341,7 +375,10 @@ export function getDynamicPriceEntries(
         value: tier.constant,
         formatted: formatTaskUsageUnitPrice(tier.constant, options),
         unit: 'request',
-      })
+      }
+      usageEntries.push(
+        attachPriceRange(constantEntry, tier.constant, options, 'task')
+      )
     }
     return usageEntries
   }
@@ -365,19 +402,18 @@ export function getDynamicPriceEntries(
     }
 
     const { label, shortLabel } = getCachePriceLabels(variable, cacheMode)
-    return [
-      {
-        key: variable.key,
-        field: variable.field,
-        label,
-        shortLabel,
-        labelKind: 'i18n' as const,
-        value,
-        formatted: formatDynamicUnitPrice(value, options),
-        unit: 'token' as const,
-        variable,
-      },
-    ]
+    const tokenEntry: DynamicPriceEntry = {
+      key: variable.key,
+      field: variable.field,
+      label,
+      shortLabel,
+      labelKind: 'i18n' as const,
+      value,
+      formatted: formatDynamicUnitPrice(value, options),
+      unit: 'token' as const,
+      variable,
+    }
+    return [attachPriceRange(tokenEntry, value, options, 'token')]
   }).sort((a, b) => {
     const aPrimary = PRIMARY_DYNAMIC_FIELDS.has(a.field)
     const bPrimary = PRIMARY_DYNAMIC_FIELDS.has(b.field)

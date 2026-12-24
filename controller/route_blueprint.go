@@ -9,6 +9,7 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 
 	"github.com/gin-gonic/gin"
@@ -161,4 +162,76 @@ func DeleteRouteBlueprint(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": ""})
+}
+
+type routeChannelBillingView struct {
+	ChannelID              int                      `json:"channel_id"`
+	ChannelName            string                   `json:"channel_name"`
+	Status                 int                      `json:"status"`
+	Models                 string                   `json:"models"`
+	BillingMultiplier      *float64                 `json:"billing_multiplier,omitempty"`
+	BillingMultiplierRules []dto.ChannelBillingRule `json:"billing_multiplier_rules,omitempty"`
+}
+
+type routeChannelBillingSaveRequest struct {
+	ChannelID              int                      `json:"channel_id"`
+	BillingMultiplier      *float64                 `json:"billing_multiplier,omitempty"`
+	BillingMultiplierRules []dto.ChannelBillingRule `json:"billing_multiplier_rules,omitempty"`
+}
+
+func GetRouteChannelBillings(c *gin.Context) {
+	var channels []model.Channel
+	if err := model.DB.Select("id", "name", "status", "models", "settings").Order("id asc").Find(&channels).Error; err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	views := make([]routeChannelBillingView, 0, len(channels))
+	for i := range channels {
+		settings := channels[i].GetOtherSettings()
+		views = append(views, routeChannelBillingView{
+			ChannelID: channels[i].Id, ChannelName: channels[i].Name,
+			Status: channels[i].Status, Models: channels[i].Models,
+			BillingMultiplier:      settings.BillingMultiplier,
+			BillingMultiplierRules: settings.BillingMultiplierRules,
+		})
+	}
+	common.ApiSuccess(c, views)
+}
+
+func SaveRouteChannelBilling(c *gin.Context) {
+	var req routeChannelBillingSaveRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if req.ChannelID <= 0 {
+		common.ApiError(c, errors.New("渠道 ID 无效"))
+		return
+	}
+	var channel model.Channel
+	if err := model.DB.First(&channel, req.ChannelID).Error; err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	settings := channel.GetOtherSettings()
+	settings.BillingMultiplier = req.BillingMultiplier
+	settings.BillingMultiplierRules = req.BillingMultiplierRules
+	if err := model.ValidateChannelBillingSettings(&settings); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	settingsBytes, err := common.Marshal(settings)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if err := model.DB.Model(&model.Channel{}).Where("id = ?", req.ChannelID).Update("settings", string(settingsBytes)).Error; err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	model.InvalidatePricingCache()
+	common.ApiSuccess(c, routeChannelBillingView{
+		ChannelID: channel.Id, ChannelName: channel.Name, Status: channel.Status, Models: channel.Models,
+		BillingMultiplier: settings.BillingMultiplier, BillingMultiplierRules: settings.BillingMultiplierRules,
+	})
 }

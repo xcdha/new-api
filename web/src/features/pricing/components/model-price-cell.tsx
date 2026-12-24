@@ -25,7 +25,7 @@ import { useSystemConfigStore } from '@/stores/system-config-store'
 import { DEFAULT_TOKEN_UNIT } from '../constants'
 import { useBillingTime } from '../hooks/use-billing-time'
 import {
-  getDynamicDisplayGroupRatio,
+  getDynamicDisplayGroupRatioRange,
   getDynamicPriceUnitLabelKey,
   getDynamicPricingSummary,
   isUnconfiguredTaskUsageModel,
@@ -67,7 +67,11 @@ export function ModelPriceCell(props: {
         now: billingTime === undefined ? undefined : new Date(billingTime),
         tokenUnit,
         showCurrencySymbol: false,
-        groupRatioMultiplier: getDynamicDisplayGroupRatio(
+        groupRatioMultiplier: getDynamicDisplayGroupRatioRange(
+          model,
+          options.selectedGroup
+        )[0],
+        groupRatioRange: getDynamicDisplayGroupRatioRange(
           model,
           options.selectedGroup
         ),

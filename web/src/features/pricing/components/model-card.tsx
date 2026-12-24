@@ -31,7 +31,7 @@ import { DEFAULT_TOKEN_UNIT } from '../constants'
 import { useBillingTime } from '../hooks/use-billing-time'
 import {
   getCardExamplePrice,
-  getDynamicDisplayGroupRatio,
+  getDynamicDisplayGroupRatioRange,
   getDynamicPriceUnitLabelKey,
   getDynamicPricingSummary,
   isUnconfiguredTaskUsageModel,
@@ -82,7 +82,11 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       showRechargePrice,
       priceRate,
       usdExchangeRate,
-      groupRatioMultiplier: getDynamicDisplayGroupRatio(
+      groupRatioMultiplier: getDynamicDisplayGroupRatioRange(
+        model,
+        props.selectedGroup
+      )[0],
+      groupRatioRange: getDynamicDisplayGroupRatioRange(
         model,
         props.selectedGroup
       ),
