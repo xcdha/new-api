@@ -133,9 +133,9 @@ export function formatWorkflowRatioRange(
   const max = range[1]
   if (!Number.isFinite(min) || !Number.isFinite(max)) return '-'
   if (min === max) {
-    return `${formatRatioNumber(min)}x`
+    return `${formatRatioNumber(min)}×`
   }
-  return `[${formatRatioNumber(min)}, ${formatRatioNumber(max)}]x`
+  return `[${formatRatioNumber(min)}, ${formatRatioNumber(max)}]×`
 }
 
 function formatRatioNumber(ratio: number): string {

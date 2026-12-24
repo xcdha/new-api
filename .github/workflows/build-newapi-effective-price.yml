@@ -1,4 +1,4 @@
-name: Build NewAPI patched image (effective log prices)
+name: Build NewAPI patched image (route blueprints)
 
 on:
   workflow_dispatch:
@@ -11,6 +11,15 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run route blueprint tests
+        run: go test ./model -run 'Test(ValidateRouteBlueprint|MatchWorkflowCondition|ResolveChannelWorkflowRatio)' -count=1
 
       - name: Write VERSION
         run: echo "v1.0.0-rc.53" > VERSION
