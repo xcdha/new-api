@@ -1,0 +1,32 @@
+name: Build NewAPI patched image (effective log prices)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Write VERSION
+        run: echo "v1.0.0-rc.53" > VERSION
+
+      - name: Build image
+        run: docker build -t newapi-lgycloud:v1.0.0-rc.53-effective-price .
+
+      - name: Save image
+        run: |
+          docker save newapi-lgycloud:v1.0.0-rc.53-effective-price | gzip -1 > /tmp/newapi-image.tar.gz
+          ls -lh /tmp/newapi-image.tar.gz
+          sha256sum /tmp/newapi-image.tar.gz
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: newapi-image-rc53-effective-price
+          path: /tmp/newapi-image.tar.gz
+          retention-days: 3

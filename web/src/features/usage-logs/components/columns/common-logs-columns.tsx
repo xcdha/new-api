@@ -111,6 +111,22 @@ function getGroupRatio(other: LogOtherData | null): number | null {
   return null
 }
 
+function getEffectiveGroupRatio(other: LogOtherData | null): number {
+  const userGroupRatio = other?.user_group_ratio
+  if (
+    userGroupRatio != null &&
+    userGroupRatio !== -1 &&
+    Number.isFinite(userGroupRatio)
+  ) {
+    return userGroupRatio
+  }
+  const groupRatio = other?.group_ratio
+  if (groupRatio != null && Number.isFinite(groupRatio)) {
+    return groupRatio
+  }
+  return 1
+}
+
 function buildDetailSegments(
   log: UsageLog,
   other: LogOtherData | null,
@@ -169,6 +185,7 @@ function buildTypeDetailSegments(
 
   if (!other) return []
 
+  const effectiveGroupRatio = getEffectiveGroupRatio(other)
   const segments: DetailSegment[] = []
 
   const priceOpts = { digitsLarge: 4, digitsSmall: 6, abbreviate: false }
@@ -219,7 +236,7 @@ function buildTypeDetailSegments(
     if (tieredSummary) {
       const baseEntries = tieredSummary.priceEntries
         .filter((entry) => ['inputPrice', 'outputPrice'].includes(entry.field))
-        .map((entry) => formatPriceCompact(entry.price))
+        .map((entry) => formatPriceCompact(entry.price * effectiveGroupRatio))
       if (baseEntries.length > 0) {
         const tierLabel = tieredSummary.tier.label || t('Default')
         segments.push({
@@ -237,7 +254,7 @@ function buildTypeDetailSegments(
           ].includes(entry.field)
         )
         .map((entry) => {
-          return `${t(entry.shortLabel)} ${formatPrice(entry.price)}`
+          return `${t(entry.shortLabel)} ${formatPrice(entry.price * effectiveGroupRatio)}`
         })
       if (cacheEntries.length > 0) {
         segments.push({
@@ -260,8 +277,8 @@ function buildTypeDetailSegments(
         )
         .map((entry) =>
           entry.unit
-            ? `${tieredSummary.tier.label || t('Default')} · ${t(entry.shortLabel)} ${formatPriceCompact(entry.price)}/${t(entry.unit)}`
-            : `${t(entry.shortLabel)} ${formatPrice(entry.price)}`
+            ? `${tieredSummary.tier.label || t('Default')} · ${t(entry.shortLabel)} ${formatPriceCompact(entry.price * effectiveGroupRatio)}/${t(entry.unit)}`
+            : `${t(entry.shortLabel)} ${formatPrice(entry.price * effectiveGroupRatio)}`
         )
       if (otherEntries.length > 0) {
         segments.push({
@@ -280,10 +297,10 @@ function buildTypeDetailSegments(
     const isPerCall = isPerCallBilling(modelPrice)
     if (isPerCall && modelPrice != null) {
       segments.push({
-        text: `${t('Per-call')} · ${formatBillingCurrencyFromUSD(modelPrice, priceOpts)}`,
+        text: `${t('Per-call')} · ${formatBillingCurrencyFromUSD(modelPrice * effectiveGroupRatio, priceOpts)}`,
       })
     } else if (other.model_ratio != null) {
-      const inputPriceUSD = other.model_ratio * 2.0
+      const inputPriceUSD = other.model_ratio * 2.0 * effectiveGroupRatio
       const baseEntries = [formatPriceCompact(inputPriceUSD)]
       if (other.completion_ratio != null) {
         baseEntries.push(

@@ -193,6 +193,13 @@ function BillingBreakdown(props: {
   const priceOpts = { digitsLarge: 4, digitsSmall: 6, abbreviate: false }
   const fmtPrice = (usd: number) => formatBillingCurrencyFromUSD(usd, priceOpts)
   const baseInputUSD = other.model_ratio != null ? other.model_ratio * 2.0 : 0
+  const userGR = other.user_group_ratio
+  const isUserGR =
+    userGR != null && Number.isFinite(userGR) && userGR !== -1
+  const effectiveGR = isUserGR ? userGR : other.group_ratio
+  const displayGroupRatio =
+    effectiveGR != null && Number.isFinite(effectiveGR) ? effectiveGR : 1
+  const effectiveBaseInputUSD = baseInputUSD * displayGroupRatio
 
   if (isTieredExpr) {
     rows.push({
@@ -209,7 +216,7 @@ function BillingBreakdown(props: {
       for (const entry of tieredSummary.priceEntries) {
         rows.push({
           label: t(entry.shortLabel),
-          value: `${fmtPrice(entry.price)}/${entry.unit ? t(entry.unit) : 'M'}`,
+          value: `${fmtPrice(entry.price * displayGroupRatio)}/${entry.unit ? t(entry.unit) : 'M'}`,
         })
       }
     } else {
@@ -223,7 +230,7 @@ function BillingBreakdown(props: {
     if (other.model_price != null) {
       rows.push({
         label: t('Model Price'),
-        value: fmtPrice(other.model_price),
+        value: fmtPrice(other.model_price * displayGroupRatio),
       })
     }
   } else {
@@ -231,20 +238,17 @@ function BillingBreakdown(props: {
     if (other.model_ratio != null) {
       rows.push({
         label: t('Input'),
-        value: `${fmtPrice(baseInputUSD)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD)}/M`,
       })
     }
     if (other.completion_ratio != null && other.model_ratio != null) {
       rows.push({
         label: t('Output'),
-        value: `${fmtPrice(baseInputUSD * other.completion_ratio)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.completion_ratio)}/M`,
       })
     }
   }
 
-  const userGR = other.user_group_ratio
-  const isUserGR = userGR != null && Number.isFinite(userGR) && userGR !== -1
-  const effectiveGR = isUserGR ? userGR : other.group_ratio
   if (effectiveGR != null && Number.isFinite(effectiveGR)) {
     rows.push({
       label: isUserGR ? t('User Exclusive Ratio') : t('Group Ratio'),
@@ -260,7 +264,7 @@ function BillingBreakdown(props: {
     if (other.cache_ratio != null && other.cache_ratio !== 1) {
       rows.push({
         label: t('Cache Read'),
-        value: `${fmtPrice(baseInputUSD * other.cache_ratio)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.cache_ratio)}/M`,
       })
     }
     if (
@@ -269,7 +273,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: hasCacheWrite12h ? t('Cache Write (30m)') : t('Cache Write'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.cache_creation_ratio)}/M`,
       })
     }
     if (
@@ -278,7 +282,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Cache Write (5m)'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio_5m)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.cache_creation_ratio_5m)}/M`,
       })
     }
     if (
@@ -287,7 +291,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Cache Write (1h)'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio_1h)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.cache_creation_ratio_1h)}/M`,
       })
     }
     if (
@@ -296,7 +300,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Cache Write (12h)'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio_12h)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.cache_creation_ratio_12h)}/M`,
       })
     }
   }
@@ -305,7 +309,7 @@ function BillingBreakdown(props: {
     if (other.audio_ratio != null && other.audio_ratio !== 1) {
       rows.push({
         label: t('Audio input'),
-        value: `${fmtPrice(baseInputUSD * other.audio_ratio)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.audio_ratio)}/M`,
       })
     }
 
@@ -315,14 +319,14 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Audio output'),
-        value: `${fmtPrice(baseInputUSD * other.audio_completion_ratio)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.audio_completion_ratio)}/M`,
       })
     }
 
     if (other.image_ratio != null && other.image_ratio !== 1) {
       rows.push({
         label: t('Image input'),
-        value: `${fmtPrice(baseInputUSD * other.image_ratio)}/M`,
+        value: `${fmtPrice(effectiveBaseInputUSD * other.image_ratio)}/M`,
       })
     }
   }
