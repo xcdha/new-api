@@ -26,26 +26,16 @@ jobs:
       - name: Write VERSION
         run: echo "v1.0.0-rc.53-xcdha-ac-20261225" > VERSION
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build image
         run: |
           docker build \
             --label org.opencontainers.image.source=https://github.com/xcdha/new-api \
-            -t ghcr.io/xcdha/new-api:ac-20261225 \
+            -t newapi-xcdha:ac-20261225 \
             .
-
-      - name: Push image to GHCR
-        run: docker push ghcr.io/xcdha/new-api:ac-20261225
 
       - name: Save image
         run: |
-          docker save ghcr.io/xcdha/new-api:ac-20261225 | gzip -1 > /tmp/newapi-image.tar.gz
+          docker save newapi-xcdha:ac-20261225 | gzip -1 > /tmp/newapi-image.tar.gz
           ls -lh /tmp/newapi-image.tar.gz
           sha256sum /tmp/newapi-image.tar.gz
 
