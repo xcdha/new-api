@@ -7847,6 +7847,11 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム"
+    "Zoom": "ズーム",
+    "Frontend Access Control": "Frontend Access Control",
+    "Block mainland China IPs from accessing frontend pages": "Block mainland China IPs from accessing frontend pages",
+    "Only frontend pages are blocked; API and Relay requests are unaffected.": "Only frontend pages are blocked; API and Relay requests are unaffected.",
+    "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.",
+    "Save frontend access settings": "Save frontend access settings"
   }
 }

@@ -7847,6 +7847,11 @@
     "Zhipu": "智譜",
     "Zhipu GLM": "智譜GLM",
     "Zhipu V4": "智譜 V4",
-    "Zoom": "縮放"
+    "Zoom": "縮放",
+    "Frontend Access Control": "前端存取控制",
+    "Block mainland China IPs from accessing frontend pages": "攔截中國大陸 IP 存取前端頁面",
+    "Only frontend pages are blocked; API and Relay requests are unaffected.": "僅攔截前端頁面，API 與 Relay 請求不受影響。",
+    "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "開啟後，中國大陸訪客開啟網頁前端時會收到 403 頁面，API 與 Relay 介面不受影響。",
+    "Save frontend access settings": "儲存前端存取設定"
   }
 }

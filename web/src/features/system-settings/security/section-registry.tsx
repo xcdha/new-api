@@ -21,6 +21,7 @@ import { SSRFSection } from '../request-limits/ssrf-section'
 import { TokenLimitSection } from '../request-limits/token-limit-section'
 import type { SecuritySettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
+import { FrontendAccessSection } from './frontend-access-section'
 
 const SECURITY_SECTIONS = [
   {
@@ -73,6 +74,17 @@ const SECURITY_SECTIONS = [
         defaultValues={{
           'token_setting.max_user_tokens':
             settings['token_setting.max_user_tokens'],
+        }}
+      />
+    ),
+  },
+  {
+    id: 'frontend-access',
+    titleKey: 'Frontend Access Control',
+    build: (settings: SecuritySettings) => (
+      <FrontendAccessSection
+        defaultValues={{
+          ChinaIPAccessBlockEnabled: settings.ChinaIPAccessBlockEnabled,
         }}
       />
     ),

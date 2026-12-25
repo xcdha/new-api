@@ -193,6 +193,41 @@ test.each([
     expected: 'Standard · $2 / $4/M',
   },
   {
+    name: 'standard with group ratio',
+    other: { model_ratio: 37.5, completion_ratio: 4, group_ratio: 0.01 },
+    expected: 'Standard · $0.75 / $3/M+1',
+  },
+  {
+    name: 'tiered token with group ratio',
+    other: {
+      billing_mode: 'tiered_expr',
+      matched_tier: 'base',
+      expr_b64: btoa('tier("base", p * 75 + c * 300)'),
+      group_ratio: 0.01,
+    },
+    expected: 'base · $0.75 / $3/M+1',
+  },
+  {
+    name: 'tiered token with 0.008 group ratio',
+    other: {
+      billing_mode: 'tiered_expr',
+      matched_tier: 'base',
+      expr_b64: btoa('tier("base", p * 0.6 + c * 1.2)'),
+      group_ratio: 0.008,
+    },
+    expected: 'base · $0.0048 / $0.0096/M+1',
+  },
+  {
+    name: 'workflow ratio overrides group ratio',
+    other: {
+      model_ratio: 37.5,
+      completion_ratio: 4,
+      group_ratio: 0.01,
+      workflow_ratio: 0.007,
+    },
+    expected: 'Standard · $0.525 / $2.1/M+1',
+  },
+  {
     name: 'zero price fallback',
     other: { model_price: 0, group_ratio: 1 },
     expected: 'Group Ratio 1x',

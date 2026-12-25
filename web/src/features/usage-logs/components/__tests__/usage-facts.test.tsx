@@ -109,6 +109,31 @@ test('shows the recorded request and response models in log details', () => {
   queryClient.clear()
 })
 
+test('shows effective prices after applying group ratio', () => {
+  const queryClient = renderDetails({
+    model_ratio: 37.5,
+    completion_ratio: 4,
+    group_ratio: 0.01,
+  })
+  expect(rowValue('Input')).toBe('$0.75/M')
+  expect(rowValue('Output')).toBe('$3/M')
+  expect(rowValue('Group Ratio')).toBe('0.01x')
+  queryClient.clear()
+})
+
+test('uses workflow ratio for effective prices when present', () => {
+  const queryClient = renderDetails({
+    model_ratio: 37.5,
+    completion_ratio: 4,
+    group_ratio: 0.01,
+    workflow_ratio: 0.007,
+  })
+  expect(rowValue('Input')).toBe('$0.525/M')
+  expect(rowValue('Output')).toBe('$2.1/M')
+  expect(rowValue('Group Ratio')).toBe('0.01x')
+  queryClient.clear()
+})
+
 test('splits OpenAI cache writes into 30-minute and 12-hour rows with their prices', () => {
   const queryClient = renderDetails(
     {
