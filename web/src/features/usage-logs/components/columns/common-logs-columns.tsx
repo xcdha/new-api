@@ -203,9 +203,7 @@ function buildTypeDetailSegments(
   }
   const isTieredExpr = other.billing_mode === 'tiered_expr'
   const tieredSummary = getTieredBillingSummary(other, log.model_name)
-  let hasPriceSegments = false
   if (isTieredExpr && other.is_task) {
-    hasPriceSegments = true
     const tiers = parseTaskTiersFromExpr(
       decodeBillingExprB64(other.expr_b64),
       usageSchema,
@@ -239,7 +237,6 @@ function buildTypeDetailSegments(
       })
     }
   } else if (isTieredExpr) {
-    hasPriceSegments = true
     if (tieredSummary) {
       const baseEntries = tieredSummary.priceEntries
         .filter((entry) => ['inputPrice', 'outputPrice'].includes(entry.field))
@@ -303,12 +300,10 @@ function buildTypeDetailSegments(
     const modelPrice = other.model_price
     const isPerCall = isPerCallBilling(modelPrice)
     if (isPerCall && modelPrice != null) {
-      hasPriceSegments = true
       segments.push({
         text: `${t('Per-call')} · ${formatBillingCurrencyFromUSD(modelPrice * effectiveGroupRatio, priceOpts)}`,
       })
     } else if (other.model_ratio != null) {
-      hasPriceSegments = true
       const inputPriceUSD = other.model_ratio * 2.0 * effectiveGroupRatio
       const baseEntries = [formatPriceCompact(inputPriceUSD)]
       if (other.completion_ratio != null) {
@@ -362,21 +357,6 @@ function buildTypeDetailSegments(
           text: `${ratioLabel} ${formatRatioCompact(effectiveRatio)}x`,
         })
       }
-    }
-  }
-
-  if (hasPriceSegments) {
-    const userGroupRatio = other.user_group_ratio
-    const hasUserGroupRatio =
-      userGroupRatio != null &&
-      Number.isFinite(userGroupRatio) &&
-      userGroupRatio !== -1
-    const groupRatio = getGroupRatio(other)
-    if (groupRatio != null) {
-      segments.push({
-        text: `${hasUserGroupRatio ? t('User Exclusive Ratio') : t('Group Ratio')} ${formatRatioCompact(groupRatio)}x`,
-        muted: true,
-      })
     }
   }
 
