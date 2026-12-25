@@ -2989,7 +2989,7 @@
     "footer.columns.related.links.oneApi": "1つのAPI",
     "footer.columns.related.title": "関連プロジェクト",
     "footer.defaultCopyright": "すべての権利を留保します。",
-    "footer.new\u0061pi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
+    "footer.newapi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
     "For a stronger password": "より強いパスワードにするには",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高度なカスタムチャネルでは、プロトコル変換を行わない /v1/responses ルートにのみ適用されます。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "2025 年 5 月 10 日以降に追加されたチャネルの場合、デプロイ時にモデル名から「.」を削除する必要はありません",
@@ -7852,6 +7852,19 @@
     "Block mainland China IPs from accessing frontend pages": "Block mainland China IPs from accessing frontend pages",
     "Only frontend pages are blocked; API and Relay requests are unaffected.": "Only frontend pages are blocked; API and Relay requests are unaffected.",
     "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.",
-    "Save frontend access settings": "Save frontend access settings"
+    "Save frontend access settings": "Save frontend access settings",
+    "Total input · declared input total": "Total input · declared input total",
+    "Additive · cache read/write listed separately": "Additive · cache read/write listed separately",
+    "Total input · cache read/write included": "Total input · cache read/write included",
+    "Total input · cache read included": "Total input · cache read included",
+    "Itemized · cache hit and miss": "Itemized · cache hit and miss",
+    "Plain input": "Plain input",
+    "Cache hit rate": "Cache hit rate",
+    "Cache hit details": "Cache hit details",
+    "write": "write",
+    "Cache read ÷ input total": "Cache read ÷ input total",
+    "Input total includes plain input, cache read, and cache write; output is excluded.": "Input total includes plain input, cache read, and cache write; output is excluded.",
+    "Cache read": "Cache read",
+    "Input total": "Input total"
   }
 }

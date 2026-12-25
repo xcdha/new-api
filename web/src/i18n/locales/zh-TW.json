@@ -2989,7 +2989,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相關項目",
     "footer.defaultCopyright": "版權所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
+    "footer.newapi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
     "For a stronger password": "讓密碼更強",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "進階自訂渠道僅對 /v1/responses 且不做協定轉換的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "對於 2025 年 5 月 10 日之後新增的渠道，在部署時無需從模型名稱中移除 \".\"",
@@ -7852,6 +7852,19 @@
     "Block mainland China IPs from accessing frontend pages": "攔截中國大陸 IP 存取前端頁面",
     "Only frontend pages are blocked; API and Relay requests are unaffected.": "僅攔截前端頁面，API 與 Relay 請求不受影響。",
     "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "開啟後，中國大陸訪客開啟網頁前端時會收到 403 頁面，API 與 Relay 介面不受影響。",
-    "Save frontend access settings": "儲存前端存取設定"
+    "Save frontend access settings": "儲存前端存取設定",
+    "Total input · declared input total": "總量型 · 已提供輸入總數",
+    "Additive · cache read/write listed separately": "追加型 · 讀取和寫入單列",
+    "Total input · cache read/write included": "總量型 · 輸入已含讀寫",
+    "Total input · cache read included": "總量型 · 輸入已含讀取",
+    "Itemized · cache hit and miss": "分項型 · 命中與未命中",
+    "Plain input": "普通輸入",
+    "Cache hit rate": "快取命中率",
+    "Cache hit details": "快取命中詳情",
+    "write": "寫入",
+    "Cache read ÷ input total": "快取讀取 ÷ 輸入總量",
+    "Input total includes plain input, cache read, and cache write; output is excluded.": "輸入總量包含普通輸入、快取讀取和快取寫入，不含輸出。",
+    "Cache read": "快取讀取",
+    "Input total": "輸入總量"
   }
 }

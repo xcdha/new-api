@@ -2989,7 +2989,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Các Dự Án Liên Quan",
     "footer.defaultCopyright": "Bản quyền được bảo lưu.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
+    "footer.newapi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
     "For a stronger password": "Để mật khẩu mạnh hơn",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Với kênh tùy chỉnh nâng cao, thiết lập này chỉ áp dụng cho các route /v1/responses không chuyển đổi giao thức.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Đối với các kênh được thêm sau ngày 10 tháng 5 năm 2025, không cần loại bỏ \".\" khỏi tên mô hình trong quá trình triển khai",
@@ -7852,6 +7852,19 @@
     "Block mainland China IPs from accessing frontend pages": "Block mainland China IPs from accessing frontend pages",
     "Only frontend pages are blocked; API and Relay requests are unaffected.": "Only frontend pages are blocked; API and Relay requests are unaffected.",
     "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.",
-    "Save frontend access settings": "Save frontend access settings"
+    "Save frontend access settings": "Save frontend access settings",
+    "Total input · declared input total": "Total input · declared input total",
+    "Additive · cache read/write listed separately": "Additive · cache read/write listed separately",
+    "Total input · cache read/write included": "Total input · cache read/write included",
+    "Total input · cache read included": "Total input · cache read included",
+    "Itemized · cache hit and miss": "Itemized · cache hit and miss",
+    "Plain input": "Plain input",
+    "Cache hit rate": "Cache hit rate",
+    "Cache hit details": "Cache hit details",
+    "write": "write",
+    "Cache read ÷ input total": "Cache read ÷ input total",
+    "Input total includes plain input, cache read, and cache write; output is excluded.": "Input total includes plain input, cache read, and cache write; output is excluded.",
+    "Cache read": "Cache read",
+    "Input total": "Input total"
   }
 }

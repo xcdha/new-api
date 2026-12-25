@@ -2989,7 +2989,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相关项目",
     "footer.defaultCopyright": "版权所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
+    "footer.newapi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
     "For a stronger password": "让密码更强",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高级自定义渠道仅对 /v1/responses 且不做协议转换的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "对于 2025 年 5 月 10 日之后添加的渠道，在部署时无需从模型名称中移除 \".\"",
@@ -7852,6 +7852,19 @@
     "Block mainland China IPs from accessing frontend pages": "拦截中国大陆 IP 访问前端页面",
     "Only frontend pages are blocked; API and Relay requests are unaffected.": "仅拦截前端页面，API 与 Relay 请求不受影响。",
     "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "开启后，中国大陆访客打开网页前端时会收到 403 页面，API 与 Relay 接口不受影响。",
-    "Save frontend access settings": "保存前端访问设置"
+    "Save frontend access settings": "保存前端访问设置",
+    "Total input · declared input total": "总量型 · 已提供输入总数",
+    "Additive · cache read/write listed separately": "追加型 · 读取和写入单列",
+    "Total input · cache read/write included": "总量型 · 输入已含读写",
+    "Total input · cache read included": "总量型 · 输入已含读取",
+    "Itemized · cache hit and miss": "分项型 · 命中与未命中",
+    "Plain input": "普通输入",
+    "Cache hit rate": "缓存命中率",
+    "Cache hit details": "缓存命中详情",
+    "write": "写入",
+    "Cache read ÷ input total": "缓存读取 ÷ 输入总量",
+    "Input total includes plain input, cache read, and cache write; output is excluded.": "输入总量包含普通输入、缓存读取和缓存写入，不含输出。",
+    "Cache read": "缓存读取",
+    "Input total": "输入总量"
   }
 }

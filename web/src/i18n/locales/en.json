@@ -2989,7 +2989,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Related Projects",
     "footer.defaultCopyright": "All rights reserved.",
-    "footer.new\u0061pi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
+    "footer.newapi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
     "For a stronger password": "For a stronger password",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment",
@@ -7852,6 +7852,19 @@
     "Block mainland China IPs from accessing frontend pages": "Block mainland China IPs from accessing frontend pages",
     "Only frontend pages are blocked; API and Relay requests are unaffected.": "Only frontend pages are blocked; API and Relay requests are unaffected.",
     "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.": "When enabled, visitors from mainland China receive a 403 page when opening the web UI. API and Relay endpoints remain available.",
-    "Save frontend access settings": "Save frontend access settings"
+    "Save frontend access settings": "Save frontend access settings",
+    "Total input · declared input total": "Total input · declared input total",
+    "Additive · cache read/write listed separately": "Additive · cache read/write listed separately",
+    "Total input · cache read/write included": "Total input · cache read/write included",
+    "Total input · cache read included": "Total input · cache read included",
+    "Itemized · cache hit and miss": "Itemized · cache hit and miss",
+    "Plain input": "Plain input",
+    "Cache hit rate": "Cache hit rate",
+    "Cache hit details": "Cache hit details",
+    "write": "write",
+    "Cache read ÷ input total": "Cache read ÷ input total",
+    "Input total includes plain input, cache read, and cache write; output is excluded.": "Input total includes plain input, cache read, and cache write; output is excluded.",
+    "Cache read": "Cache read",
+    "Input total": "Input total"
   }
 }
