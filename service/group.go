@@ -13,30 +13,41 @@ import (
 
 func GetUserUsableGroups(userGroup string) map[string]string {
 	groupsCopy := setting.GetUserUsableGroupsCopy()
-	if userGroup != "" {
-		specialSettings, b := ratio_setting.GetGroupRatioSetting().GroupSpecialUsableGroup.Get(userGroup)
-		if b {
-			// 处理特殊可用分组
-			for specialGroup, desc := range specialSettings {
-				if after, ok := strings.CutPrefix(specialGroup, "-:"); ok {
-					// 移除分组
-					groupToRemove := after
-					delete(groupsCopy, groupToRemove)
-				} else if after, ok := strings.CutPrefix(specialGroup, "+:"); ok {
-					// 添加分组
-					groupToAdd := after
-					groupsCopy[groupToAdd] = desc
-				} else {
-					// 直接添加分组
-					groupsCopy[specialGroup] = desc
-				}
+	if userGroup == "" {
+		return groupsCopy
+	}
+
+	specialSettings, hasSpecialSettings := ratio_setting.GetGroupRatioSetting().GroupSpecialUsableGroup.Get(userGroup)
+	if hasSpecialSettings {
+		// Apply removals before additions so an explicit visibility rule is
+		// deterministic regardless of map iteration order.
+		for specialGroup := range specialSettings {
+			if after, ok := strings.CutPrefix(specialGroup, "-:"); ok {
+				delete(groupsCopy, after)
 			}
 		}
-		// 如果userGroup不在UserUsableGroups中，返回UserUsableGroups + userGroup。
-		// 描述是英文源文本，由 web 控制台翻译；管理员配置的描述原样显示。
-		if _, ok := groupsCopy[userGroup]; !ok {
-			groupsCopy[userGroup] = "User group"
+		for specialGroup, desc := range specialSettings {
+			if strings.HasPrefix(specialGroup, "-:") {
+				continue
+			}
+			if after, ok := strings.CutPrefix(specialGroup, "+:"); ok {
+				groupsCopy[after] = desc
+			} else {
+				groupsCopy[specialGroup] = desc
+			}
 		}
+	}
+
+	// Keep the legacy fallback (user group is always selectable), but allow an
+	// explicit "-:userGroup" visibility rule to hide the user's own group.
+	if _, ok := groupsCopy[userGroup]; !ok {
+		if hasSpecialSettings {
+			if _, explicitlyHidden := specialSettings["-:"+userGroup]; explicitlyHidden {
+				return groupsCopy
+			}
+		}
+		// 描述是英文源文本，由 web 控制台翻译；管理员配置的描述原样显示。
+		groupsCopy[userGroup] = "User group"
 	}
 	return groupsCopy
 }
